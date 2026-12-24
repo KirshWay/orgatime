@@ -88,6 +88,7 @@ jobs:
           tags: ${{ env.GITHUB_REGISTRY }}/${{ env.GITHUB_REPOSITORY }}/server:${{ env.DOCKER_IMAGE_VERSION }}
   deploy:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
 
     needs: [code-client-react-quality, build-client, build-server]
 
@@ -118,7 +119,7 @@ jobs:
           env FRONTEND_URL="${{ secrets.FRONTEND_URL }}" \
           env SUPPORT_EMAIL="${{ secrets.SUPPORT_EMAIL }}" \
           env VERSION="${{ env.DOCKER_IMAGE_VERSION }}" \
-            docker stack deploy --prune --with-registry-auth -c docker-compose.yml ${{ env.DOCKER_SWARM_PROJECT }}
+            docker stack deploy --detach=false --prune --with-registry-auth -c docker-compose.yml ${{ env.DOCKER_SWARM_PROJECT }}
         env:
           TRUSTED_PROXY_CIDRS: ${{ secrets.TRUSTED_PROXY_CIDRS }}
           DOCKER_HOST: ssh://${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
